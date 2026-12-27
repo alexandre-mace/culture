@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Route } from "lucide-react";
 import { getParcoursSummaries } from "@/lib/parcours";
 import { LinkCard } from "@/components/link-card";

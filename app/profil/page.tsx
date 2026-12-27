@@ -8,8 +8,6 @@ import {
   Route,
   BookOpenCheck,
   Flame,
-  Moon,
-  Sun,
   Share2,
   Check,
   ChevronRight,

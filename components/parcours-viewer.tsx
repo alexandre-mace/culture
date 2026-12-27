@@ -33,6 +33,15 @@ export function ParcoursViewer({ parcours }: { parcours: ResolvedParcours }) {
     if (step) markRead(step.href, step.itemId);
   }, [step]);
 
+  const previous = () => {
+    if (finished) setFinished(false);
+    else setStepIndex((i) => Math.max(0, i - 1));
+  };
+  const next = () => {
+    if (stepIndex + 1 >= parcours.steps.length) setFinished(true);
+    else setStepIndex((i) => i + 1);
+  };
+
   // Keyboard navigation
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -43,15 +52,6 @@ export function ParcoursViewer({ parcours }: { parcours: ResolvedParcours }) {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const previous = () => {
-    if (finished) setFinished(false);
-    else setStepIndex((i) => Math.max(0, i - 1));
-  };
-  const next = () => {
-    if (stepIndex + 1 >= parcours.steps.length) setFinished(true);
-    else setStepIndex((i) => i + 1);
-  };
-
   if (finished) {
     return (
       <div className="container max-w-xl py-12 px-4 pb-24 md:pb-12 text-center">
@@ -59,7 +59,7 @@ export function ParcoursViewer({ parcours }: { parcours: ResolvedParcours }) {
         <h1 className="text-2xl font-bold mb-2">Parcours terminé !</h1>
         <p className="text-muted-foreground mb-8">
           Vous avez suivi « {parcours.title} » — {parcours.steps.length} étapes à travers{" "}
-          l'histoire.
+          l&apos;histoire.
         </p>
         <div className="grid grid-cols-1 gap-3 max-w-sm mx-auto">
           <LinkButton size="lg" href="/parcours" className="gap-2">

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { Button, LinkButton } from "@/components/ui/button";
 import { CalendarDays, Check, X, Share2, Flame, Brain } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -159,7 +158,7 @@ export default function DefiPage() {
         {streak > 1 && (
           <p className="text-sm text-muted-foreground mb-6 flex items-center justify-center gap-1">
             <Flame className="h-4 w-4 text-orange-500" />
-            {streak} jours d'affilée
+            {streak} jours d&apos;affilée
           </p>
         )}
         <div className="grid grid-cols-1 gap-3 max-w-sm mx-auto mt-6">

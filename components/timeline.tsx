@@ -5,7 +5,6 @@ import {
   useEffect,
   useRef,
   Suspense,
-  useCallback,
   useMemo,
   useSyncExternalStore,
   type ReactNode,
@@ -237,6 +236,12 @@ function TimelineContent({
     return map;
   }, [items]);
 
+  // Update URL when selection changes
+  const updateUrlWithItem = (item: TimelineItem) => {
+    const newUrl = `${pathname}?id=${item.id}`;
+    window.history.replaceState({}, "", newUrl);
+  };
+
   // Jump to another item of the subject (clearing any family filter first)
   const jumpToItem = (id: string) => {
     setActiveFamily(null);
@@ -249,11 +254,9 @@ function TimelineContent({
   };
 
   // Keep the selection valid when the item list shrinks (e.g. /tout filters)
-  useEffect(() => {
-    if (selectedIndex >= sortedItems.length) {
-      setSelectedIndex(0);
-    }
-  }, [selectedIndex, sortedItems.length]);
+  if (selectedIndex > 0 && selectedIndex >= sortedItems.length) {
+    setSelectedIndex(0);
+  }
 
   // Sync selection with URL param (both on mount and when URL changes via search)
   const urlItemId = searchParams.get("id");
@@ -264,18 +267,13 @@ function TimelineContent({
     const index = sortedItems.findIndex((item) => item.id === urlItemId);
     if (index === -1) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the URL and the screen width are only known here
     setSelectedIndex(index);
     // Open drawer on mobile (also for index 0, selected by default)
     if (window.innerWidth < 768) {
       setDrawerOpen(true);
     }
   }, [urlItemId, sortedItems]);
-
-  // Update URL when selection changes
-  const updateUrlWithItem = (item: TimelineItem) => {
-    const newUrl = `${pathname}?id=${item.id}`;
-    window.history.replaceState({}, "", newUrl);
-  };
 
   // Share function
   const shareItem = async () => {
@@ -452,7 +450,7 @@ function TimelineContent({
   const isScrollingRef = useRef(false);
 
   // Scroll to item in drawer and update state
-  const scrollToItemInDrawer = useCallback((index: number, updateState = true) => {
+  const scrollToItemInDrawer = (index: number) => {
     if (drawerScrollRef.current) {
       const container = drawerScrollRef.current;
       const slideWidth = container.clientWidth;
@@ -462,14 +460,14 @@ function TimelineContent({
         isScrollingRef.current = false;
       }, 300);
     }
-    if (updateState && index !== selectedIndex) {
+    if (index !== selectedIndex) {
       setSelectedIndex(index);
       updateUrlWithItem(sortedItems[index]);
     }
-  }, [selectedIndex, sortedItems, updateUrlWithItem]);
+  };
 
   // Handle scroll-snap end to sync selectedIndex
-  const handleDrawerScroll = useCallback(() => {
+  const handleDrawerScroll = () => {
     if (isScrollingRef.current || !drawerScrollRef.current) return;
     const container = drawerScrollRef.current;
     const slideWidth = container.clientWidth;
@@ -478,7 +476,7 @@ function TimelineContent({
       setSelectedIndex(newIndex);
       updateUrlWithItem(sortedItems[newIndex]);
     }
-  }, [selectedIndex, sortedItems, updateUrlWithItem]);
+  };
 
   // Scroll drawer to selected item when drawer opens
   useEffect(() => {
@@ -488,6 +486,7 @@ function TimelineContent({
       const slideWidth = container.clientWidth;
       container.scrollTo({ left: selectedIndex * slideWidth, behavior: "instant" });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when it opens, not at each selection
   }, [drawerOpen]);
 
   // Handle keyboard navigation
@@ -893,7 +892,7 @@ function TimelineContent({
             className="flex overflow-x-auto snap-x snap-mandatory h-[calc(100dvh-3.5rem-3.5rem-env(safe-area-inset-bottom))] scrollbar-hide"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
-            {sortedItems.map((item, index) => (
+            {sortedItems.map((item) => (
               <div
                 key={item.id}
                 className="flex-shrink-0 w-full snap-center overflow-y-auto px-4 pt-4 pb-24"

@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { Button, LinkButton } from "@/components/ui/button";
+import { LinkButton } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,7 +20,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { SearchTrigger } from "@/components/ui/search-trigger";
-import { Search, Shuffle, Brain, Star, Route } from "lucide-react";
+import { Shuffle, Brain, Star, Route } from "lucide-react";
 import { navigationCategories, searchItems } from "@/lib/search-data";
 import { stripAccents } from "@/lib/utils";
 
